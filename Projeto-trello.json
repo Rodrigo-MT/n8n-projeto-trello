@@ -1,0 +1,246 @@
+{
+  "name": "Projeto-trello",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "39ea6f2a-0991-4015-9e4b-e0487e72b78d",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "=projeto",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        0
+      ],
+      "id": "cc52bf46-999c-478a-b28d-e28d1fb3307b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "listId": "YOUR_TRELLO_LIST_ID",
+        "name": "={{ $json['Título:'] }}",
+        "description": "=Conteúdo: {{ $json['Conteúdo:'] }} \nDe: {{ $json.De }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        992,
+        -112
+      ],
+      "id": "eba1c6eb-fd04-4181-bbbe-c2d14bfcebfe",
+      "name": "Projetos1",
+      "credentials": {
+        "trelloApi": {
+          "id": "SEU_ID",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "listId": "YOUR_TRELLO_LIST_ID",
+        "name": "={{ $json['Título:'] }}",
+        "description": "=Conteúdo: {{ $json['Conteúdo:'] }} \nDe: {{ $json.De }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        992,
+        96
+      ],
+      "id": "620c4912-4c56-4cb4-8976-de3bccf3b330",
+      "name": "Reclamações1",
+      "credentials": {
+        "trelloApi": {
+          "id": "SEU_ID",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f13d9ae-f7fe-4baf-8207-7bdc7ee41c03",
+              "name": "De",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "9be70fef-cc3f-4114-9ee9-9d7696ff1c9b",
+              "name": "Título:",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "282901d2-3c24-4dec-8f00-aa2895cc0e0b",
+              "name": "Conteúdo:",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        -128
+      ],
+      "id": "fc537940-1d01-4346-aa2d-43fe94bfa6e3",
+      "name": "FirstP"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f13d9ae-f7fe-4baf-8207-7bdc7ee41c03",
+              "name": "De",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "9be70fef-cc3f-4114-9ee9-9d7696ff1c9b",
+              "name": "Título:",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "282901d2-3c24-4dec-8f00-aa2895cc0e0b",
+              "name": "Conteúdo:",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        736,
+        80
+      ],
+      "id": "7ceff87f-2d87-4219-8ecd-f2cbe5cdbbd6",
+      "name": "FirstR"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        0
+      ],
+      "id": "e95754de-af16-4cbc-8253-ab2e3636ea47",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SEU_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "FirstP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "FirstR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FirstP": {
+      "main": [
+        [
+          {
+            "node": "Projetos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FirstR": {
+      "main": [
+        [
+          {
+            "node": "Reclamações1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "5fe3ccc6-8bcb-4b9b-8e96-a00d3e1b4d01",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d96eba17f7d3f9ee33c2b527cad3f00c7e8b243b03c58df3526f6cda42cbd24"
+  },
+  "id": "e0BSjcWTtoHRqhez",
+  "tags": []
+}
